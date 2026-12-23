@@ -53,12 +53,18 @@ small{color:#4B6064}
         return crypto.subtle.importKey('raw', fromB64u(k), 'AES-GCM', false, ['decrypt'])
           .then(function (key) { return crypto.subtle.decrypt({ name: 'AES-GCM', iv: new Uint8Array(buf, 0, 12) }, key, buf.slice(12)); });
       })
-      .then(function (plain) { var html = new TextDecoder().decode(plain); document.open(); document.write(html); document.close(); })
+      .then(function (plain) { started = true; var html = new TextDecoder().decode(plain); document.open(); document.write(html); document.close(); })
       .catch(function (e) {
         if (e && (e.name === 'OperationError' || e.name === 'DataError')) { try { localStorage.removeItem(KEY); } catch (x) {} ask('Ten link jest nieprawidłowy albo nieaktualny. Poproś rodzica o nowy.'); }
         else say('Brak połączenia z internetem. Spróbuj za chwilę.');
       });
   }
+  var started = false;
+  window.addEventListener('hashchange', function onh() {
+    if (started || !/(^#|&)k=[A-Za-z0-9_-]{43}(&|$)/.test(location.hash)) return;
+    window.removeEventListener('hashchange', onh);
+    take(location.hash); open();
+  });
   take(location.hash);
   open();
 })();
