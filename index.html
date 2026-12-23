@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self' https://api.github.com; img-src 'self' data:; font-src 'self'; media-src 'self' blob: data:; worker-src 'self'; manifest-src 'self'; form-action 'none'; base-uri 'none'; frame-src 'none'; object-src 'none'">
+<meta name="theme-color" content="#0B6E7A">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Nauka">
+<title>Nauka</title>
+<style>
+body{font:18px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;margin:0;display:grid;place-items:center;min-height:100vh;background:#EDF3F2;color:#0F1F1E}
+main{max-width:26rem;padding:1.5rem;text-align:center}
+input{font:inherit;width:100%;box-sizing:border-box;padding:.6rem .7rem;border:1px solid #9fb6b5;border-radius:10px;margin:.4rem 0 .7rem}
+button{font:inherit;font-weight:600;padding:.6rem 1.1rem;border:0;border-radius:10px;background:#0B6E7A;color:#fff;cursor:pointer}
+small{color:#4B6064}
+@media (prefers-color-scheme: dark){body{background:#0A1A1E;color:#E7F2F1}input{background:#12292E;color:#E7F2F1;border-color:#274A50}button{background:#5CC8D7;color:#052329}small{color:#9EB6B9}}
+</style>
+</head><body><main id="m"><p>Ta strona otwiera się tylko z linku od rodzica.</p></main>
+<script>
+(function () {
+  'use strict';
+  var KEY = 'am-open-key', m = document.getElementById('m'), K43 = /^[A-Za-z0-9_-]{43}$/;
+  if ('serviceWorker' in navigator) { try { navigator.serviceWorker.register('sw.js').catch(function () {}); } catch (e) {} }
+  function say(t) { m.innerHTML = '<p></p>'; m.firstChild.textContent = t; }
+  function ask(msg) {
+    m.innerHTML = '<p></p><label><small>Masz link od rodzica? Wklej go tutaj:</small><input id="lnk" type="text" autocomplete="off" autocapitalize="off" spellcheck="false"></label><button type="button" id="go">Otwórz</button>';
+    m.firstChild.textContent = msg;
+    document.getElementById('go').addEventListener('click', function () {
+      var v = document.getElementById('lnk').value.trim(), i = v.indexOf('#');
+      var h = i >= 0 ? v.slice(i) : '#' + v;
+      if (!/(^#|&)k=[A-Za-z0-9_-]{43}(&|$)/.test(h)) { m.firstChild.textContent = 'To nie wygląda na link od rodzica. Skopiuj cały link.'; return; }
+      take(h); open();
+    });
+  }
+  function fromB64u(s) { s = s.replace(/-/g, '+').replace(/_/g, '/'); var b = atob(s), a = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a; }
+  /* Klucz z linku trafia do pamięci przeglądarki i znika z paska adresu. Reszta (kod zapisu) zostaje dla aplikacji. */
+  function take(hash) {
+    var hm = /(?:^#|&)k=([A-Za-z0-9_-]{43})(?:&|$)/.exec(hash);
+    if (!hm) return;
+    try { localStorage.setItem(KEY, hm[1]); } catch (e) {}
+    var rest = hash.replace(/(^#|&)k=[A-Za-z0-9_-]{43}/, '$1').replace(/^#&/, '#').replace(/&$/, '');
+    try { history.replaceState(null, '', location.pathname + location.search + (rest === '#' ? '' : rest)); } catch (e) {}
+  }
+  function open() {
+    var k = null; try { k = localStorage.getItem(KEY); } catch (e) {}
+    if (!k || !K43.test(k)) { ask('Ta strona otwiera się tylko z linku od rodzica.'); return; }
+    say('Otwieranie…');
+    fetch('app.enc', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error('net'); return r.arrayBuffer(); })
+      .then(function (buf) {
+        return crypto.subtle.importKey('raw', fromB64u(k), 'AES-GCM', false, ['decrypt'])
+          .then(function (key) { return crypto.subtle.decrypt({ name: 'AES-GCM', iv: new Uint8Array(buf, 0, 12) }, key, buf.slice(12)); });
+      })
+      .then(function (plain) { var html = new TextDecoder().decode(plain); document.open(); document.write(html); document.close(); })
+      .catch(function (e) {
+        if (e && (e.name === 'OperationError' || e.name === 'DataError')) { try { localStorage.removeItem(KEY); } catch (x) {} ask('Ten link jest nieprawidłowy albo nieaktualny. Poproś rodzica o nowy.'); }
+        else say('Brak połączenia z internetem. Spróbuj za chwilę.');
+      });
+  }
+  take(location.hash);
+  open();
+})();
+</script></body></html>
