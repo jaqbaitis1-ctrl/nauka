@@ -1,6 +1,6 @@
 /* Praca bez internetu. Strona-wejście i zaszyfrowana aplikacja: najpierw sieć, bez sieci kopia z pamięci.
    Czcionki i ikony: z pamięci. Połączeń z GitHubem (zapis postępów) ten plik nie dotyka. */
-const V = 'c9b5ddab2e60';
+const V = 'a2d3785b8ee2';
 const CACHE = 'nauka-' + V;
 const PRE = ['./', 'index.html', 'app.enc', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'fonts/bricolage-grotesque-26093467.woff2', 'fonts/bricolage-grotesque-792fc84a.woff2', 'fonts/ibm-plex-mono-5ca4c3a5.woff2', 'fonts/ibm-plex-mono-01a7bb02.woff2', 'fonts/ibm-plex-mono-8aaa1aea.woff2', 'fonts/ibm-plex-mono-1772d8b1.woff2', 'fonts/source-sans-3-d600567f.woff2', 'fonts/source-sans-3-40b18df6.woff2', 'fonts/source-sans-3-b185df04.woff2', 'fonts/source-sans-3-e6c9ca63.woff2'];
 self.addEventListener('install', (e) => {
